@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hit the Balloon · English to Hanzi Typing Game (Lesson 14)</title>
+  <style>
+    :root {
+      --sky-top: #cbe8ff;
+      --sky-mid: #e6f4ff;
+      --sky-bottom: #f9fcff;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bottom) 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Header HUD */
+    header {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .brand .badge {
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .brand .badge.missed-mode {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .control-group label {
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      border: none;
+      outline: none;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    select {
+      background: white;
+      color: var(--text-main);
+      padding: 4px 8px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      font-weight: 700;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background: #d97706;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-pill {
+      background: white;
+      border: 1px solid #e2e8f0;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-pill span.val {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .stat-pill.timer span.val {
+      color: #d97706;
+    }
+
+    .stat-pill.streak span.val {
+      color: #16a34a;
+    }
+
+    /* Game Arena */
+    #arena {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Decorative Clouds */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(1px);
+    }
+
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud.c1 { width: 140px; height: 44px; top: 8%; left: 10%; }
+    .cloud.c1::before { width: 60px; height: 60px; top: -28px; left: 22px; }
+    .cloud.c1::after { width: 46px; height: 46px; top: -18px; left: 68px; }
+
+    .cloud.c2 { width: 170px; height: 50px; top: 18%; right: 12%; }
+    .cloud.c2::before { width: 72px; height: 72px; top: -34px; left: 28px; }
+    .cloud.c2::after { width: 52px; height: 52px; top: -22px; left: 84px; }
+
+    /* Danger Line */
+    .ground-line {
+      position: absolute;
+      bottom: 86px;
+      left: 0;
+      right: 0;
+      border-top: 2px dashed rgba(220, 38, 38, 0.35);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Balloon Entity */
+    .balloon {
+      position: absolute;
+      width: 158px;
+      min-height: 166px;
+      border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 14px;
+      box-shadow: inset -10px -12px 22px rgba(0, 0, 0, 0.16), 0 10px 20px rgba(15, 23, 42, 0.16);
+      z-index: 5;
+      transition: transform 0.12s ease;
+    }
+
+    .balloon::before {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 24px;
+      width: 24px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.32);
+      transform: rotate(-24deg);
+      pointer-events: none;
+    }
+
+    /* Balloon Knot & String */
+    .balloon-knot {
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 10px solid var(--knot-color, #ef4444);
+      pointer-events: none;
+    }
+
+    .balloon-string {
+      position: absolute;
+      bottom: -44px;
+      left: 50%;
+      width: 2px;
+      height: 36px;
+      background: rgba(71, 85, 105, 0.45);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    /* High-Contrast Label Pill inside Balloon */
+    .balloon .en-text {
+      position: relative;
+      z-index: 2;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.28;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 6px 10px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+      word-break: break-word;
+    }
+
+    .balloon .hint-text {
+      position: relative;
+      z-index: 2;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.84);
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .balloon.pop {
+      animation: popAnim 0.26s ease-out forwards;
+    }
+
+    @keyframes popAnim {
+      0% { transform: scale(1); opacity: 1; }
+      60% { transform: scale(1.32); opacity: 0.85; }
+      100% { transform: scale(0.2); opacity: 0; }
+    }
+
+    /* Floating Feedback Toast */
+    .float-msg {
+      position: absolute;
+      font-weight: 800;
+      font-size: 1.05rem;
+      pointer-events: none;
+      z-index: 15;
+      text-shadow: 0 2px 6px rgba(255, 255, 255, 0.95);
+      animation: floatUp 0.95s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-44px); opacity: 0; }
+    }
+
+    /* Bottom Input Dock */
+    .input-dock {
+      position: relative;
+      z-index: 20;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 660px;
+    }
+
+    #hanzi-input {
+      flex: 1;
+      font-size: 1.25rem;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 2px solid #94a3b8;
+      background: white;
+      color: #0f172a;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #hanzi-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+    }
+
+    #hanzi-input.shake {
+      border-color: var(--danger);
+      animation: shake 0.25s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .mode-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      white-space: nowrap;
+    }
+
+    /* Overlay Modals (Start / Game Over / Vocab List) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      max-width: 700px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h2 {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .modal p {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-card .num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .summary-card .lbl {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    table.vocab-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    table.vocab-table th, table.vocab-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    table.vocab-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+      position: sticky;
+      top: 0;
+    }
+
+    .tag-missed {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .tag-hit {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>🎈 Hit the Balloon · English to Hanzi</h1>
+      <span id="deck-badge" class="badge">Lesson 14 · All 26 Words</span>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="script-mode">Script</label>
+        <select id="script-mode">
+          <option value="both" selected>Both (简 / 繁)</option>
+          <option value="simp">Simplified (简体)</option>
+          <option value="trad">Traditional (繁體)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="hint-mode">Hint</label>
+        <select id="hint-mode">
+          <option value="none" selected>English Only</option>
+          <option value="pinyin">English + Pinyin</option>
+          <option value="hanzi">English + Hanzi</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="speed-mode">Speed</label>
+        <select id="speed-mode">
+          <option value="slow">Slow</option>
+          <option value="normal" selected>Standard</option>
+          <option value="fast">Fast</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="duration-mode">Time</label>
+        <select id="duration-mode">
+          <option value="60">60s</option>
+          <option value="90" selected>90s</option>
+          <option value="120">120s</option>
+        </select>
+      </div>
+
+      <button id="btn-sound" class="btn btn-secondary" title="Toggle Sound">🔊 Sound On</button>
+      <button id="btn-vocab" class="btn btn-secondary">Word List</button>
+      <button id="btn-start" class="btn btn-primary">Start All</button>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-pill">Score <span id="score-val" class="val">0</span></div>
+      <div class="stat-pill streak">Streak <span id="streak-val" class="val">0</span></div>
+      <div class="stat-pill timer">Time <span id="time-val" class="val">90</span>s</div>
+    </div>
+  </header>
+
+  <main id="arena">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="ground-line"></div>
+  </main>
+
+  <div class="input-dock">
+    <div class="input-wrapper">
+      <span id="active-mode-badge" class="mode-pill">Both (简/繁)</span>
+      <input
+        type="text"
+        id="hanzi-input"
+        placeholder="Read the English balloon and type Simplified or Traditional Hanzi..."
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+      <button id="btn-submit" class="btn btn-primary">Pop</button>
+    </div>
+  </div>
+
+  <!-- Welcome / Start Overlay -->
+  <div id="start-overlay" class="overlay">
+    <div class="modal">
+      <h2>🎈 Hit the Balloon · English to Hanzi Typing Game</h2>
+      <p>
+        Balloons displaying <strong>English definitions</strong> will fall from the sky. Type the matching <strong>Chinese characters (Hanzi)</strong> to pop them before they hit the red line!<br />
+        Includes all <strong>26 vocabulary words from Integrated Chinese Lesson 14</strong> with full <strong>Simplified &amp; Traditional</strong> support and synthesized sound effects.
+      </p>
+      <p style="background:#f8fafc; padding:12px 14px; border-radius:12px; border:1px solid #e2e8f0; font-size:0.88rem;">
+        💡 <strong>Tips &amp; Features:</strong><br />
+        • <strong>Auto-Pop on IME Commit</strong>: Once your Chinese IME commits matching characters, the balloon pops automatically (or press <strong>Enter</strong>).<br />
+        • <strong>Simplified &amp; Traditional</strong>: In <em>Both (简 / 繁)</em> mode, either <code>排队</code> or <code>排隊</code> pops the balloon. Switch to <em>Simplified</em> or <em>Traditional</em> for strict checking.<br />
+        • <strong>Missed Words Drill</strong>: At the end of a round, click <strong>"🎯 Practice Missed Words Only"</strong> to drill any words you missed!
+      </p>
+      <div class="modal-actions">
+        <button id="btn-open-vocab-from-start" class="btn btn-secondary">View 26 Words</button>
+        <button id="btn-modal-start" class="btn btn-primary">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over / Summary Overlay -->
+  <div id="end-overlay" class="overlay hidden">
+    <div class="modal">
+      <h2 id="end-title">🏁 Time's Up! Round Summary</h2>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div id="final-score" class="num">0</div>
+          <div class="lbl">Final Score</div>
+        </div>
+        <div class="summary-card">
+          <div id="final-hits" class="num" style="color:#16a34a;">0</div>
+          <div class="lbl">Balloons Popped</div>
+        </div>
+        <div class="summary-card">
+          <div id="final-max-streak" class="num" style="color:#d97706;">0</div>
+          <div class="lbl">Max Streak</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem; margin-bottom:6px;">Vocabulary Review (Missed Words First)</h3>
+      <div style="max-height: 280px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <table class="vocab-table">
+          <thead>
+            <tr>
+              <th>English Meaning</th>
+              <th>Simplified</th>
+              <th>Traditional</th>
+              <th>Pinyin</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="review-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-close-end" class="btn btn-secondary">Close</button>
+        <button id="btn-practice-missed" class="btn btn-warning hidden">🎯 Practice Missed Words Only (0)</button>
+        <button id="btn-restart" class="btn btn-primary">Practice All 26 Words</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full 26-Word Vocabulary Modal -->
+  <div id="vocab-overlay" class="overlay hidden">
+    <div class="modal">
+      <h2>📖 Lesson 14 Vocabulary List (26 Words)</h2>
+      <p>Complete list of built-in English, Simplified, Traditional, and Pinyin entries:</p>
+      <div style="max-height: 360px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <table class="vocab-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>English Meaning</th>
+              <th>Simplified (简体)</th>
+              <th>Traditional (繁體)</th>
+              <th>Pinyin</th>
+            </tr>
+          </thead>
+          <tbody id="all-vocab-tbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-close-vocab" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Built-in 26 Vocabulary Items from Integrated Chinese Lesson 14
+    const VOCAB_LIST = [
+      { en: "with; and", simp: "与", trad: "與", pinyin: "yǔ" },
+      { en: "husband and wife; couple", simp: "夫妻", trad: "夫妻", pinyin: "fūqī" },
+      { en: "to retire", simp: "退休", trad: "退休", pinyin: "tuìxiū" },
+      { en: "museum", simp: "博物馆", trad: "博物館", pinyin: "bówùguǎn" },
+      { en: "need not; not have to", simp: "不必", trad: "不必", pinyin: "búbì" },
+      { en: "to take a walk; to go for a walk", simp: "散步", trad: "散步", pinyin: "sànbù" },
+      { en: "to exercise; to work out", simp: "锻炼", trad: "鍛煉", pinyin: "duànliàn" },
+      { en: "public square; plaza", simp: "广场", trad: "廣場", pinyin: "guǎngchǎng" },
+      { en: "tai chi (shadowboxing)", simp: "太极拳", trad: "太極拳", pinyin: "tàijíquán" },
+      { en: "early morning", simp: "早晨", trad: "早晨", pinyin: "zǎochén" },
+      { en: "to become; to turn into", simp: "成为", trad: "成為", pinyin: "chéngwéi" },
+      { en: "to go out; to leave home", simp: "出门", trad: "出門", pinyin: "chūmén" },
+      { en: "yoga", simp: "瑜伽", trad: "瑜伽", pinyin: "yújiā" },
+      { en: "movement; action; motion", simp: "动作", trad: "動作", pinyin: "dòngzuò" },
+      { en: "tree", simp: "树", trad: "樹", pinyin: "shù" },
+      { en: "to attach importance to; to value", simp: "重视", trad: "重視", pinyin: "zhòngshì" },
+      { en: "general; ordinary; generally", simp: "一般", trad: "一般", pinyin: "yìbān" },
+      { en: "diet; food and drink", simp: "饮食", trad: "飲食", pinyin: "yǐnshí" },
+      { en: "to pay attention to", simp: "注意", trad: "注意", pinyin: "zhùyì" },
+      { en: "to appear; to look; to seem", simp: "显得", trad: "顯得", pinyin: "xiǎnde" },
+      { en: "to make; to cause; to enable", simp: "使", trad: "使", pinyin: "shǐ" },
+      { en: "vitality; vigor; energy", simp: "活力", trad: "活力", pinyin: "huólì" },
+      { en: "circle; ring; loop", simp: "圈", trad: "圈", pinyin: "quān" },
+      { en: "row; line; to arrange", simp: "排", trad: "排", pinyin: "pái" },
+      { en: "team; line; queue", simp: "队", trad: "隊", pinyin: "duì" },
+      { en: "to line up; to queue up", simp: "排队", trad: "排隊", pinyin: "páiduì" }
+    ];
+
+    const BALLOON_COLORS = [
+      "#ef4444", "#f97316", "#eab308", "#22c55e",
+      "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"
+    ];
+
+    const SPEED_CONFIG = {
+      slow:   { vy: 34, spawnMs: 2700, maxBalloons: 4 },
+      normal: { vy: 52, spawnMs: 2100, maxBalloons: 5 },
+      fast:   { vy: 76, spawnMs: 1550, maxBalloons: 6 }
+    };
+
+    // Web Audio API Synthesizer for Sound Effects
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      ensureContext() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+        return this.ctx;
+      }
+
+      playPop(streakCount = 1) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const bufferSize = Math.floor(ctx.sampleRate * 0.065);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(950, now);
+        filter.Q.setValueAtTime(1.4, now);
+
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.45, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.065);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noise.start(now);
+
+        const baseFreq = 523.25 * Math.pow(1.059463, Math.min(streakCount - 1, 12));
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(baseFreq, now + 0.02);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, now + 0.16);
+
+        oscGain.gain.setValueAtTime(0.22, now + 0.02);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(now + 0.02);
+        osc.stop(now + 0.23);
+      }
+
+      playMiss() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(92, now + 0.32);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(420, now);
+
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // DOM Elements
+    const arena = document.getElementById("arena");
+    const inputEl = document.getElementById("hanzi-input");
+    const scriptModeEl = document.getElementById("script-mode");
+    const hintModeEl = document.getElementById("hint-mode");
+    const speedModeEl = document.getElementById("speed-mode");
+    const durationModeEl = document.getElementById("duration-mode");
+    const activeModeBadge = document.getElementById("active-mode-badge");
+    const deckBadge = document.getElementById("deck-badge");
+    const btnSound = document.getElementById("btn-sound");
+
+    const scoreValEl = document.getElementById("score-val");
+    const streakValEl = document.getElementById("streak-val");
+    const timeValEl = document.getElementById("time-val");
+
+    const startOverlay = document.getElementById("start-overlay");
+    const endOverlay = document.getElementById("end-overlay");
+    const vocabOverlay = document.getElementById("vocab-overlay");
+    const btnPracticeMissed = document.getElementById("btn-practice-missed");
+
+    // Game State
+    let running = false;
+    let isComposing = false;
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let hitsCount = 0;
+    let timeLeft = 90;
+    let balloons = [];
+    let activeVocabPool = [...VOCAB_LIST];
+    let isMissedOnlyMode = false;
+    let lastMissedItems = [];
+    let deck = [];
+    let sessionLog = new Map();
+    let lastFrameTime = 0;
+    let spawnAccumulator = 0;
+    let timerInterval = null;
+    let rafId = null;
+
+    function populateAllVocabTable() {
+      const tbody = document.getElementById("all-vocab-tbody");
+      tbody.innerHTML = VOCAB_LIST.map((v, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${v.en}</strong></td>
+          <td style="font-size:1.05rem;">${v.simp}</td>
+          <td style="font-size:1.05rem;">${v.trad}</td>
+          <td>${v.pinyin}</td>
+        </tr>
+      `).join("");
+    }
+
+    function updateModeBadge() {
+      const mode = scriptModeEl.value;
+      if (mode === "both") {
+        activeModeBadge.textContent = "Both (简/繁)";
+        inputEl.placeholder = "Type Simplified or Traditional Hanzi (e.g., 排队 or 排隊)...";
+      } else if (mode === "simp") {
+        activeModeBadge.textContent = "Simplified (简体)";
+        inputEl.placeholder = "Type Simplified Hanzi only (e.g., 排队)...";
+      } else {
+        activeModeBadge.textContent = "Traditional (繁體)";
+        inputEl.placeholder = "Type Traditional Hanzi only (e.g., 排隊)...";
+      }
+      balloons.forEach(b => renderBalloonContent(b));
+    }
+
+    function getHintText(item) {
+      const hint = hintModeEl.value;
+      const script = scriptModeEl.value;
+      if (hint === "none") return "";
+      if (hint === "pinyin") return item.pinyin;
+      if (hint === "hanzi") {
+        if (script === "simp") return item.simp;
+        if (script === "trad") return item.trad;
+        return item.simp === item.trad ? item.simp : `${item.simp} / ${item.trad}`;
+      }
+      return "";
+    }
+
+    function renderBalloonContent(b) {
+      const hintStr = getHintText(b.item);
+      b.el.innerHTML = `
+        <div class="en-text">${b.item.en}</div>
+        ${hintStr ? `<div class="hint-text">${hintStr}</div>` : ""}
+        <div class="balloon-knot"></div>
+        <div class="balloon-string"></div>
+      `;
+    }
+
+    function nextVocabItem() {
+      if (deck.length === 0) {
+        deck = [...activeVocabPool];
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+      }
+      return deck.pop();
+    }
+
+    function spawnBalloon() {
+      const cfg = SPEED_CONFIG[speedModeEl.value];
+      const maxAllowed = Math.min(cfg.maxBalloons, Math.max(2, activeVocabPool.length));
+      if (balloons.length >= maxAllowed) return;
+
+      const arenaWidth = arena.clientWidth;
+      const balloonWidth = 158;
+      const margin = 24;
+      const maxX = Math.max(margin, arenaWidth - balloonWidth - margin);
+
+      let x = margin + Math.random() * (maxX - margin);
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const candidate = margin + Math.random() * (maxX - margin);
+        const tooClose = balloons.some(b => b.y < 140 && Math.abs(b.x - candidate) < 140);
+        if (!tooClose) {
+          x = candidate;
+          break;
+        }
+      }
+
+      const item = nextVocabItem();
+      const color = BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)];
+
+      const el = document.createElement("div");
+      el.className = "balloon";
+      el.style.backgroundColor = color;
+      el.style.setProperty("--knot-color", color);
+      el.style.left = `${x}px`;
+      el.style.top = `-166px`;
+
+      const balloonObj = {
+        id: Math.random().toString(36).slice(2),
+        item,
+        x,
+        y: -166,
+        swayPhase: Math.random() * Math.PI * 2,
+        el
+      };
+
+      renderBalloonContent(balloonObj);
+      arena.appendChild(el);
+      balloons.push(balloonObj);
+
+      if (!sessionLog.has(item.simp)) {
+        sessionLog.set(item.simp, { item, hit: false, missed: false });
+      }
+    }
+
+    function showFloatMsg(x, y, text, color) {
+      const msg = document.createElement("div");
+      msg.className = "float-msg";
+      msg.style.left = `${x}px`;
+      msg.style.top = `${y}px`;
+      msg.style.color = color;
+      msg.textContent = text;
+      arena.appendChild(msg);
+      setTimeout(() => msg.remove(), 950);
+    }
+
+    function matchesInput(typed, item) {
+      const mode = scriptModeEl.value;
+      if (mode === "simp") return typed === item.simp;
+      if (mode === "trad") return typed === item.trad;
+      return typed === item.simp || typed === item.trad;
+    }
+
+    function checkMatch(forceFeedback = false) {
+      if (!running) return;
+      const raw = inputEl.value.trim();
+      if (!raw) return;
+
+      let targetIndex = -1;
+      let lowestY = -Infinity;
+      for (let i = 0; i < balloons.length; i++) {
+        if (matchesInput(raw, balloons[i].item) && balloons[i].y > lowestY) {
+          lowestY = balloons[i].y;
+          targetIndex = i;
+        }
+      }
+
+      if (targetIndex !== -1) {
+        const b = balloons[targetIndex];
+        balloons.splice(targetIndex, 1);
+
+        streak += 1;
+        if (streak > maxStreak) maxStreak = streak;
+        hitsCount += 1;
+
+        sfx.playPop(streak);
+
+        const gained = 10 + Math.min(streak - 1, 10) * 2;
+        score += gained;
+        updateStatsUI();
+
+        const record = sessionLog.get(b.item.simp);
+        if (record) record.hit = true;
+
+        b.el.classList.add("pop");
+        const displayHanzi = b.item.simp === b.item.trad ? b.item.simp : `${b.item.simp} / ${b.item.trad}`;
+        showFloatMsg(b.x + 20, Math.max(20, b.y + 40), `+${gained}  ${displayHanzi}`, "#15803d");
+        setTimeout(() => b.el.remove(), 260);
+
+        inputEl.value = "";
+      } else if (forceFeedback) {
+        inputEl.classList.remove("shake");
+        void inputEl.offsetWidth;
+        inputEl.classList.add("shake");
+      }
+    }
+
+    function updateStatsUI() {
+      scoreValEl.textContent = score;
+      streakValEl.textContent = streak;
+      timeValEl.textContent = timeLeft;
+    }
+
+    function gameLoop(timestamp) {
+      if (!running) return;
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = (timestamp - lastFrameTime) / 1000;
+      lastFrameTime = timestamp;
+
+      const cfg = SPEED_CONFIG[speedModeEl.value];
+      spawnAccumulator += dt * 1000;
+      if (spawnAccumulator >= cfg.spawnMs) {
+        spawnAccumulator = 0;
+        spawnBalloon();
+      }
+
+      const dangerY = arena.clientHeight - 245;
+      for (let i = balloons.length - 1; i >= 0; i--) {
+        const b = balloons[i];
+        b.y += cfg.vy * dt;
+        b.swayPhase += dt * 2.2;
+        const swayX = Math.sin(b.swayPhase) * 8;
+
+        b.el.style.top = `${b.y}px`;
+        b.el.style.transform = `translateX(${swayX}px)`;
+
+        if (b.y >= dangerY) {
+          balloons.splice(i, 1);
+          b.el.remove();
+          streak = 0;
+          score = Math.max(0, score - 5);
+          updateStatsUI();
+
+          sfx.playMiss();
+
+          const record = sessionLog.get(b.item.simp);
+          if (record && !record.hit) record.missed = true;
+
+          const ans = b.item.simp === b.item.trad ? b.item.simp : `${b.item.simp} / ${b.item.trad}`;
+          showFloatMsg(b.x + 10, dangerY + 10, `Missed! ${ans}`, "#dc2626");
+        }
+      }
+
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function startGame(customPool = null) {
+      sfx.ensureContext();
+
+      if (Array.isArray(customPool) && customPool.length > 0) {
+        activeVocabPool = [...customPool];
+        isMissedOnlyMode = true;
+        deckBadge.textContent = `🎯 Missed Drill · ${activeVocabPool.length} Words`;
+        deckBadge.classList.add("missed-mode");
+      } else {
+        activeVocabPool = [...VOCAB_LIST];
+        isMissedOnlyMode = false;
+        deckBadge.textContent = `Lesson 14 · All ${VOCAB_LIST.length} Words`;
+        deckBadge.classList.remove("missed-mode");
+      }
+
+      balloons.forEach(b => b.el.remove());
+      balloons = [];
+      deck = [];
+      sessionLog.clear();
+
+      score = 0;
+      streak = 0;
+      maxStreak = 0;
+      hitsCount = 0;
+      timeLeft = parseInt(durationModeEl.value, 10) || 90;
+      updateStatsUI();
+
+      startOverlay.classList.add("hidden");
+      endOverlay.classList.add("hidden");
+      vocabOverlay.classList.add("hidden");
+
+      running = true;
+      lastFrameTime = 0;
+      spawnAccumulator = 0;
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!running) return;
+        timeLeft -= 1;
+        updateStatsUI();
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+
+      spawnBalloon();
+      inputEl.value = "";
+      inputEl.focus();
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function endGame() {
+      running = false;
+      if (timerInterval) clearInterval(timerInterval);
+      if (rafId) cancelAnimationFrame(rafId);
+
+      document.getElementById("end-title").textContent = isMissedOnlyMode
+        ? "🏁 Missed Words Drill Summary"
+        : "🏁 Time's Up! Round Summary";
+
+      document.getElementById("final-score").textContent = score;
+      document.getElementById("final-hits").textContent = hitsCount;
+      document.getElementById("final-max-streak").textContent = maxStreak;
+
+      const tbody = document.getElementById("review-tbody");
+      const entries = Array.from(sessionLog.values());
+      entries.sort((a, b) => (b.missed ? 1 : 0) - (a.missed ? 1 : 0));
+
+      lastMissedItems = entries.filter(e => e.missed).map(e => e.item);
+
+      if (lastMissedItems.length > 0) {
+        btnPracticeMissed.textContent = `🎯 Practice Missed Words Only (${lastMissedItems.length})`;
+        btnPracticeMissed.classList.remove("hidden");
+      } else {
+        btnPracticeMissed.classList.add("hidden");
+      }
+
+      if (entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;">No words appeared in this round.</td></tr>`;
+      } else {
+        tbody.innerHTML = entries.map(entry => {
+          const statusBadge = entry.missed
+            ? `<span class="tag-missed">Missed</span>`
+            : entry.hit
+              ? `<span class="tag-hit">Popped</span>`
+              : `<span style="color:#64748b;font-size:0.8rem;">In Air</span>`;
+          return `
+            <tr>
+              <td><strong>${entry.item.en}</strong></td>
+              <td style="font-size:1.05rem;">${entry.item.simp}</td>
+              <td style="font-size:1.05rem;">${entry.item.trad}</td>
+              <td>${entry.item.pinyin}</td>
+              <td>${statusBadge}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      endOverlay.classList.remove("hidden");
+    }
+
+    // Sound Toggle
+    btnSound.addEventListener("click", () => {
+      sfx.enabled = !sfx.enabled;
+      if (sfx.enabled) {
+        sfx.ensureContext();
+        sfx.playPop(1);
+        btnSound.textContent = "🔊 Sound On";
+      } else {
+        btnSound.textContent = "🔇 Muted";
+      }
+      inputEl.focus();
+    });
+
+    // Input & IME Handling
+    inputEl.addEventListener("compositionstart", () => {
+      isComposing = true;
+    });
+
+    inputEl.addEventListener("compositionend", () => {
+      isComposing = false;
+      checkMatch(false);
+    });
+
+    inputEl.addEventListener("input", () => {
+      if (!isComposing) {
+        checkMatch(false);
+      }
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !isComposing) {
+        e.preventDefault();
+        checkMatch(true);
+      }
+    });
+
+    document.getElementById("btn-submit").addEventListener("click", () => {
+      checkMatch(true);
+      inputEl.focus();
+    });
+
+    scriptModeEl.addEventListener("change", () => {
+      updateModeBadge();
+      inputEl.focus();
+    });
+
+    hintModeEl.addEventListener("change", () => {
+      balloons.forEach(b => renderBalloonContent(b));
+      inputEl.focus();
+    });
+
+    document.getElementById("btn-start").addEventListener("click", () => startGame(null));
+    document.getElementById("btn-modal-start").addEventListener("click", () => startGame(null));
+    document.getElementById("btn-restart").addEventListener("click", () => startGame(null));
+    btnPracticeMissed.addEventListener("click", () => {
+      if (lastMissedItems.length > 0) {
+        startGame(lastMissedItems);
+      }
+    });
+
+    document.getElementById("btn-close-end").addEventListener("click", () => {
+      endOverlay.classList.add("hidden");
+    });
+
+    document.getElementById("btn-vocab").addEventListener("click", () => {
+      vocabOverlay.classList.remove("hidden");
+    });
+    document.getElementById("btn-open-vocab-from-start").addEventListener("click", () => {
+      vocabOverlay.classList.remove("hidden");
+    });
+    document.getElementById("btn-close-vocab").addEventListener("click", () => {
+      vocabOverlay.classList.add("hidden");
+    });
+
+    // Init
+    populateAllVocabTable();
+    updateModeBadge();
+  </script>
+</body>
+</html>
